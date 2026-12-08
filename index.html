@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avengers: Doomsday — Multiverse Battle Bracket</title>
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Avengers: Doomsday — 1v1 Character Showdown" />
+  <meta name="twitter:description" content="Vote in 7 quick 1v1 matchups to crown your Last Hero Standing for Avengers: Doomsday!" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #0d2b1d 0%, #050807 100%);
+      color: #e8f5e9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    .container { width: 100%; max-width: 400px; }
+    h1 { font-size: 1.65rem; letter-spacing: 2px; text-transform: uppercase; color: #4caf50; margin-bottom: 4px; }
+    .sub { font-size: 0.85rem; color: #a5d6a7; margin-bottom: 20px; }
+
+    .round-badge {
+      display: inline-block;
+      background: rgba(76, 175, 80, 0.15);
+      border: 1px solid #4caf50;
+      color: #69f0ae;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .fighter-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(76, 175, 80, 0.4);
+      border-radius: 16px;
+      padding: 22px 16px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .fighter-card:active { transform: scale(0.97); border-color: #69f0ae; background: rgba(76, 175, 80, 0.15); }
+    .f-name { font-size: 1.35rem; font-weight: 800; color: #ffffff; margin-bottom: 4px; }
+    .f-desc { font-size: 0.82rem; color: #a5d6a7; }
+
+    .vs-divider {
+      margin: 14px 0;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #69f0ae;
+    }
+
+    #winner-screen { display: none; }
+    .crown-box {
+      background: linear-gradient(135deg, #103824, #060c09);
+      border: 2px solid #69f0ae;
+      border-radius: 18px;
+      padding: 28px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+    .crown-tag { font-size: 0.75rem; letter-spacing: 2.5px; color: #a5d6a7; margin-bottom: 8px; }
+    .crown-name { font-size: 2rem; font-weight: 900; color: #ffffff; margin-bottom: 6px; }
+    .crown-desc { font-size: 0.88rem; color: #69f0ae; }
+
+    .btn-x {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: #1d9bf0;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-reset {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #385745;
+      background: transparent;
+      color: #a5d6a7;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Doomsday Showdown</h1>
+    <p class="sub">Tap who survives the 1v1 Multiverse Bracket</p>
+
+    <div id="arena">
+      <div class="round-badge" id="round-label">QUARTERFINAL 1 OF 4</div>
+
+      <div class="fighter-card" onclick="pickWinner(0)">
+        <div class="f-name" id="f1-name">Doctor Doom</div>
+        <div class="f-desc" id="f1-desc">Victor von Doom • Sorcery & Latverian Tech</div>
+      </div>
+
+      <div class="vs-divider">VS</div>
+
+      <div class="fighter-card" onclick="pickWinner(1)">
+        <div class="f-name" id="f2-name">Steve Rogers</div>
+        <div class="f-desc" id="f2-desc">The Original Super-Soldier • Nomad</div>
+      </div>
+    </div>
+
+    <div id="winner-screen">
+      <div class="crown-box">
+        <div class="crown-tag">ULTIMATE CHAMPION • 17 DEC 2026</div>
+        <div class="crown-name" id="champ-name">DOCTOR DOOM</div>
+        <div class="crown-desc" id="champ-desc">Last Standing in the Multiverse</div>
+      </div>
+      <button class="btn-x" onclick="shareChampion()">Post My Winner on X</button>
+      <button class="btn-reset" onclick="resetBracket()">Play Bracket Again</button>
+    </div>
+  </div>
+
+  <script>
+    const initialFighters = [
+      { name: "Doctor Doom", desc: "Victor von Doom • Sorcery & Latverian Tech" },
+      { name: "Steve Rogers", desc: "The Original Super-Soldier • Nomad" },
+      { name: "Thor", desc: "Asgardian God of Thunder • Stormbreaker" },
+      { name: "Magneto", desc: "Erik Lehnsherr • Master of Magnetism" },
+      { name: "God Loki", desc: "Guardian of the Multiverse Timelines" },
+      { name: "Sentry", desc: "Bob Reynolds • Power of a Million Exploding Suns" },
+      { name: "Reed Richards", desc: "Mister Fantastic • Earth-828 Genius" },
+      { name: "Shang-Chi", desc: "Master of the Ten Rings" }
+    ];
+
+    let currentRound = [...initialFighters];
+    let nextRound = [];
+    let matchIndex = 0;
+    let champion = null;
+
+    function renderMatch() {
+      const totalMatches = currentRound.length / 2;
+      const roundName = totalMatches === 4 ? "QUARTERFINAL" : totalMatches === 2 ? "SEMIFINAL" : "GRAND FINAL";
+      document.getElementById("round-label").textContent = `${roundName} ${matchIndex + 1} OF ${totalMatches}`;
+
+      const f1 = currentRound[matchIndex * 2];
+      const f2 = currentRound[matchIndex * 2 + 1];
+      document.getElementById("f1-name").textContent = f1.name;
+      document.getElementById("f1-desc").textContent = f1.desc;
+      document.getElementById("f2-name").textContent = f2.name;
+      document.getElementById("f2-desc").textContent = f2.desc;
+    }
+
+    function pickWinner(side) {
+      const winner = currentRound[matchIndex * 2 + side];
+      nextRound.push(winner);
+      matchIndex++;
+
+      if (matchIndex >= currentRound.length / 2) {
+        if (nextRound.length === 1) {
+          champion = nextRound[0];
+          document.getElementById("arena").style.display = "none";
+          document.getElementById("winner-screen").style.display = "block";
+          document.getElementById("champ-name").textContent = champion.name.toUpperCase();
+          document.getElementById("champ-desc").textContent = champion.desc;
+          return;
+        }
+        currentRound = [...nextRound];
+        nextRound = [];
+        matchIndex = 0;
+      }
+      renderMatch();
+    }
+
+    function resetBracket() {
+      currentRound = [...initialFighters];
+      nextRound = [];
+      matchIndex = 0;
+      champion = null;
+      document.getElementById("winner-screen").style.display = "none";
+      document.getElementById("arena").style.display = "block";
+      renderMatch();
+    }
+
+    function shareChampion() {
+      const pageUrl = window.location.href;
+      const text = `I just played the Avengers: Doomsday 1v1 Battle Bracket and crowned ${champion.name.toUpperCase()} as the Last Standing in the Multiverse! 🏆⚡\n\nWho wins your bracket? Play here:`;
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(pageUrl)}`, "_blank");
+    }
+
+    renderMatch();
+  </script>
+</body>
+</html>
